@@ -12,19 +12,22 @@
 @property --a{syntax:'<color>';inherits:true;initial-value:#B4566B}
 :root{
   --bg:#0A0A0A; --surf:#141414; --tx:#F2F2F2; --mut:#737373; --ln:rgba(242,242,242,.12);
-  --c:#4A131E; --a:#B4566B;                 /* los cambia el script según la prenda */
+  --c:#4A131E; --a:#B4566B;
   --display:'Syne','Archivo Black',Impact,sans-serif;
   --mono:'Space Mono','JetBrains Mono',ui-monospace,monospace;
   --ease:cubic-bezier(.77,0,.18,1);
   transition:--c .7s var(--ease),--a .7s var(--ease);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;background:var(--bg)}
-body{background:var(--bg);color:var(--tx);font:400 15px/1.6 var(--mono);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--tx);font:400 15px/1.6 var(--mono);-webkit-font-smoothing:antialiased;overflow-x:clip}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--tx);outline-offset:3px}
-.rv{opacity:0;transform:translateY(28px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+
+/* Animación general de aparición */
+.rv{opacity:0;transform:translateY(38px);transition:opacity 1s cubic-bezier(.22,1,.36,1),transform 1s cubic-bezier(.22,1,.36,1)}
+.rv.delay{transition-delay:.18s}
 .rv.on{opacity:1;transform:none}
 
 /* Preloader */
@@ -40,10 +43,76 @@ a{color:inherit}
 .cur.big{width:44px;height:44px;margin:-22px 0 0 -22px}
 @media (pointer:fine){.cur{display:block}}
 
-header{position:fixed;inset:0 0 auto 0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:20px clamp(16px,3vw,40px);mix-blend-mode:difference;color:#fff;font-size:12px}
-.logo{font:800 1.15rem/1 var(--display);letter-spacing:.06em;text-decoration:none}
+/* Header fijo con fade suave al acoplarse */
+header{position:fixed;inset:0 0 auto 0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:18px clamp(16px,3vw,40px);mix-blend-mode:difference;color:#fff;font-size:12px;transition:padding .45s cubic-bezier(.22,1,.36,1)}
+header.compact{padding:12px clamp(16px,3vw,40px)}
+.logo{font:800 1.15rem/1 var(--display);letter-spacing:.06em;text-decoration:none;opacity:0;transform:translateY(6px);will-change:opacity,transform}
 
-/* Hero */
+/* Portada principal: recorrido largo (520vh) y tamaño contenido en pantalla */
+.opening{position:relative;height:520vh;background:#FFFFFF}
+.opening-sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#FFFFFF}
+.opening-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;transform:scale(1.06);transform-origin:center center;will-change:transform}
+.opening-veil{
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(80% 55% at 50% 92%, rgba(255,255,255,.9) 0%, rgba(255,255,255,.4) 45%, rgba(255,255,255,0) 80%),
+    linear-gradient(to top, rgba(255,255,255,.8) 0%, rgba(255,255,255,.16) 42%, rgba(255,255,255,0) 76%);
+  pointer-events:none;
+  will-change:opacity;
+}
+.opening-title{
+  position:absolute;
+  left:50%;
+  bottom:6vh;
+  max-width:92vw;
+  font:800 clamp(1.85rem,7.4vw,6.2rem)/.92 var(--display);
+  letter-spacing:.01em;
+  color:#111111;
+  white-space:nowrap;
+  text-align:center;
+  pointer-events:none;
+  z-index:10;
+  transform:translate3d(-50%, 0, 0) scale(1);
+  transform-origin:center top;
+  will-change:transform,opacity;
+}
+.opening-hint{position:absolute;bottom:18px;left:clamp(16px,3vw,40px);font-size:11px;letter-spacing:.12em;color:#333;pointer-events:none;z-index:11;will-change:opacity}
+
+/* Sección editorial hero-02 con animación clara de cortina + zoom */
+.brand-story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,64px);align-items:center;padding:clamp(72px,10vw,128px) clamp(16px,3vw,40px);border-bottom:1px solid var(--ln);background:var(--bg)}
+.brand-photo{
+  position:relative;
+  aspect-ratio:4/5;
+  overflow:hidden;
+  background:var(--surf);
+  border:1px solid var(--ln);
+  opacity:0;
+  clip-path:inset(14% 0 0 0);
+  transform:translateY(42px);
+  transition:opacity 1s cubic-bezier(.22,1,.36,1),clip-path 1.15s cubic-bezier(.22,1,.36,1),transform 1.15s cubic-bezier(.22,1,.36,1);
+}
+.brand-photo img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  transform:scale(1.12);
+  transition:transform 1.4s cubic-bezier(.22,1,.36,1);
+}
+.brand-photo.on{opacity:1;clip-path:inset(0 0 0 0);transform:none}
+.brand-photo.on img{transform:scale(1)}
+.brand-photo.on:hover img{transform:scale(1.03);transition-duration:.7s}
+
+.brand-copy small{display:block;font-size:11px;letter-spacing:.14em;color:var(--mut);margin-bottom:14px}
+.brand-copy h2{font:800 clamp(1.9rem,3.6vw,3.1rem)/1.02 var(--display);margin-bottom:20px;max-width:16ch}
+.brand-copy p{color:#c9c9c9;font-size:14px;line-height:1.75;max-width:46ch;margin-bottom:24px}
+.brand-pills{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--ln);border:1px solid var(--ln);max-width:46ch}
+.brand-pills div{background:var(--surf);padding:16px 14px}
+.brand-pills b{display:block;font:800 1rem/1.1 var(--display);margin-bottom:4px}
+.brand-pills span{font-size:11px;color:var(--mut)}
+
+/* Hero catálogo */
 .hero{min-height:100svh;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(380px,.7fr)}
 .stage{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;
   background:radial-gradient(64% 64% at 50% 55%,color-mix(in srgb,var(--c) 90%,transparent),transparent 74%),var(--bg)}
@@ -54,12 +123,12 @@ header{position:fixed;inset:0 0 auto 0;z-index:40;display:flex;justify-content:s
 .ph b{font:800 clamp(3rem,9vw,7rem)/1 var(--display);opacity:.5}
 .ph[hidden],.frame img[hidden]{display:none}
 .tag{position:absolute;z-index:3;font-size:11px;color:var(--mut);letter-spacing:.06em}
-.tl{top:84px;left:clamp(16px,3vw,40px)}
+.tl{top:28px;left:clamp(16px,3vw,40px)}
 .bl{bottom:24px;left:clamp(16px,3vw,40px);display:flex;gap:10px;align-items:center;color:var(--tx)}
 .br{bottom:24px;right:clamp(16px,3vw,40px)}
 .sw{width:12px;height:12px;border-radius:50%;background:var(--c);border:1px solid var(--tx)}
 
-.panel{border-left:1px solid var(--ln);background:var(--surf);padding:110px clamp(20px,3vw,48px) 40px;display:flex;flex-direction:column;justify-content:center;gap:26px}
+.panel{border-left:1px solid var(--ln);background:var(--surf);padding:84px clamp(20px,3vw,48px) 40px;display:flex;flex-direction:column;justify-content:center;gap:26px}
 .codes{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px}
 .code{padding:14px 0;border:1px solid var(--ln);font:800 1.3rem/1 var(--display);transition:background .3s,color .3s,border-color .3s}
 .code[aria-pressed=true]{background:var(--tx);color:var(--bg);border-color:var(--tx)}
@@ -104,10 +173,14 @@ h2{font:800 clamp(1.8rem,4vw,3.4rem)/1 var(--display);margin-bottom:48px;max-wid
 footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:28px clamp(16px,3vw,40px);border-top:1px solid var(--ln);color:var(--mut);font-size:12px}
 
 @media (max-width:860px){
+  .opening{height:440vh}
+  .opening-title{bottom:7vh;font-size:clamp(1.6rem,8.5vw,3.2rem)}
+  .brand-story{grid-template-columns:1fr}
+  .brand-pills{grid-template-columns:1fr}
   .hero{grid-template-columns:1fr}
   .stage{height:68svh;min-height:440px}
   .frame{height:54svh}
-  .tl{top:70px}
+  .tl{top:20px}
   .panel{border-left:0;border-top:1px solid var(--ln);padding:28px 18px 40px}
   .code{padding:18px 0;font-size:1.5rem}
   .size{padding:18px 0}
@@ -115,9 +188,9 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;paddin
   .specs{grid-template-columns:1fr}
   .look{grid-template-columns:1fr 1fr}
 }
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}.rv{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}.rv,.brand-photo{opacity:1;transform:none;clip-path:none}.brand-photo img{transform:none}.opening{height:100vh}}
 </style>
-<noscript><style>.rv{opacity:1;transform:none}#pre{display:none}</style></noscript>
+<noscript><style>.rv,.brand-photo{opacity:1;transform:none;clip-path:none}.brand-photo img{transform:none}#pre{display:none}</style></noscript>
 </head>
 <body>
 
@@ -125,13 +198,38 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;paddin
 <div id="wipe"></div>
 <div class="cur" id="cur"></div>
 
-<header>
-  <a class="logo" href="#top">OFF PROJECT</a>
+<header id="hdr">
+  <a class="logo" id="hdrLogo" href="#top">OFF PROJECT</a>
   <span>DROP 01</span>
 </header>
 
 <main id="top">
-  <div class="hero">
+  <div class="opening" id="opening">
+    <div class="opening-sticky">
+      <img class="opening-img" id="heroMain" alt="OFF PROJECT campaña estudio sobre fondo blanco">
+      <div class="opening-veil" id="openingVeil"></div>
+      <div class="opening-title" id="openingTitle">OFF PROJECT</div>
+      <div class="opening-hint" id="openingHint">SCROLL PARA EXPLORAR</div>
+    </div>
+  </div>
+
+  <section class="brand-story" aria-label="Sobre OFF PROJECT">
+    <div class="brand-photo rv-story">
+      <img id="heroAlt" alt="OFF PROJECT grupo en escaleras de concreto">
+    </div>
+    <div class="brand-copy rv delay">
+      <small>SOBRE LA MARCA · ARCHIVO 01</small>
+      <h2>Peso real, identidad sin ruido.</h2>
+      <p>OFF PROJECT nace como un estudio de prendas numeradas en tirada corta. Trabajamos felpa de 450 GSM, cortes amplios y lavados que envejecen con carácter en la calle.</p>
+      <div class="brand-pills">
+        <div><b>450 GSM</b><span>Algodón pesado</span></div>
+        <div><b>DROP 01</b><span>Serie numerada</span></div>
+        <div><b>NO RESTOCK</b><span>Edición limitada</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="hero" id="catalogHero">
     <div class="stage">
       <div class="num" id="num" aria-hidden="true">001</div>
       <div class="frame" id="frame">
@@ -187,24 +285,14 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;paddin
 <footer><span>© 2026 OFF PROJECT</span><span>@offproject · hola@offproject.com</span></footer>
 
 <script>
-/* ===================================================================
-   CONFIGURACIÓN — edita solo este bloque
-   -------------------------------------------------------------------
-   Para agregar la 005: copia un objeto, cambia code y sus datos.
-   La interfaz (selector, lookbook, contador) se genera sola.
-
-   code      → número que se ve en grande y en el mensaje de WhatsApp
-   colorName → nombre del color (se muestra en pantalla)
-   color     → HEX de la transición (wipe, glow, fondo del marco)
-   accent    → HEX de contornos y detalles; usa uno más claro si
-               "color" es muy oscuro y no se vería sobre #0A0A0A
-   img       → ruta de la foto dentro de ./assets/
-   price     → precio (número)
-   stock     → unidades por talla. 0 = agotada. Quita o agrega tallas.
-   desc      → texto corto de la prenda
-   =================================================================== */
-const WHATSAPP = '593999999999';   // tu número con código de país, sin + ni espacios
+const WHATSAPP = '593999999999';
 const MONEDA   = '$';
+
+const HERO_MEDIA = {
+  main: 'assets/hero-01.jpeg',
+  alt:  'assets/hero-02.jpeg'
+};
+
 const PRODUCTS = [
   { code:'001', colorName:'Vino tinto',     color:'#4A131E', accent:'#B4566B', img:'assets/001.jpeg',
     price:89, stock:{S:4, M:8, L:6, XL:2},
@@ -216,33 +304,57 @@ const PRODUCTS = [
     price:89, stock:{S:2, M:5, L:5, XL:3},
     desc:'Tono arena desgastado a propósito. Combina con todo y envejece bien.' },
   { code:'004', colorName:'Lila empolvado', color:'#C5B6BE', accent:'#C5B6BE', img:'assets/004.jpeg',
-    price:89, stock:{S:4, M:6, L:4, XL:1},
-    desc:'Lila empolvado de caída limpia. Mismo corte boxy y remates reforzados.' }
+    price:89, stock:{S:1, M:4, L:3, XL:0},
+    desc:'Lila apagado, casi gris. La más suave de la serie y la de tirada más corta.' },
 ];
-
-
-/* =================================================================== */
 
 const $ = s => document.querySelector(s);
 const root = document.documentElement;
 let idx = 0, size = null, busy = false;
 const firstFree = p => Object.keys(p.stock).find(s => p.stock[s] > 0) || null;
 
+function setImageSrcWithFallback(imgEl, src, onDone){
+  if (!imgEl || !src) return;
+  const norm = src.replace(/\.jpg(\?.*)?$/i, '.jpeg$1');
+  const candidates = [
+    norm,
+    norm.replace(/\.jpeg(\?.*)?$/i, '.jpg$1'),
+    norm.replace(/\.jpeg(\?.*)?$/i, '.png$1')
+  ];
+  let i = 0;
+  imgEl.onerror = () => {
+    i += 1;
+    if (i < candidates.length){
+      imgEl.src = candidates[i];
+    } else {
+      imgEl.onerror = null;
+      if (onDone) onDone(false);
+    }
+  };
+  imgEl.onload = () => { if (onDone) onDone(true); };
+  imgEl.src = candidates[0];
+}
+
+setImageSrcWithFallback($('#heroMain'), HERO_MEDIA.main);
+setImageSrcWithFallback($('#heroAlt'), HERO_MEDIA.alt);
+
 $('#codes').innerHTML = PRODUCTS.map((p,i)=>`<button class="code" data-i="${i}" aria-pressed="false">${p.code}</button>`).join('');
-$('#look').innerHTML = PRODUCTS.map((p,i)=>`<button class="tile" data-i="${i}" style="--t:${p.color}" aria-label="Ver ${p.code}"><img src="${p.img}" alt="" onerror="this.remove()"><b>${p.code}</b></button>`).join('');
+$('#look').innerHTML = PRODUCTS.map((p,i)=>`<button class="tile" data-i="${i}" style="--t:${p.color}" aria-label="Ver ${p.code}"><img data-tile-img="${p.img}" alt=""><b>${p.code}</b></button>`).join('');
+document.querySelectorAll('[data-tile-img]').forEach(el => setImageSrcWithFallback(el, el.dataset.tileImg, ok => { if (!ok) el.remove(); }));
+
 const mqText = 'OFF PROJECT // HEAVYWEIGHT HOODIES // DROP 01 // ';
 $('#mq').innerHTML = `<span>${mqText.repeat(6)}</span><span>${mqText.repeat(6)}</span>`;
 
-/* Foto con fallback: si el archivo no existe, se muestra el marco con el color y la ruta que falta */
 function setImage(p){
   const img = $('#img'), ph = $('#ph');
   $('#phCode').textContent = p.code;
   $('#phTxt').textContent = 'FOTO PENDIENTE · ' + p.img;
-  img.onerror = () => { img.hidden = true; ph.hidden = false; };
-  img.onload  = () => { img.hidden = false; ph.hidden = true; };
   img.alt = 'Hoodie ' + p.code + ' ' + p.colorName;
   img.hidden = true; ph.hidden = false;
-  img.src = p.img;
+  setImageSrcWithFallback(img, p.img, ok => {
+    img.hidden = !ok;
+    ph.hidden = ok;
+  });
 }
 
 function apply(){
@@ -273,7 +385,6 @@ function renderSizes(){
   $('#buy').setAttribute('aria-disabled', !size);
 }
 
-/* Cambio de prenda: wipe de color → se cambia el contenido bajo el wipe → se revela */
 async function switchTo(i){
   if (busy || i === idx) return;
   busy = true;
@@ -289,9 +400,80 @@ async function switchTo(i){
   busy = false;
 }
 
+/* Animación continua con lerp independiente de FPS (suave en 60Hz y 120Hz) */
+const opening = $('#opening');
+const openingImg = $('#heroMain');
+const openingVeil = $('#openingVeil');
+const openingTitle = $('#openingTitle');
+const openingHint = $('#openingHint');
+const hdr = $('#hdr');
+const hdrLogo = $('#hdrLogo');
+
+const clamp = (v, min, max) => Math.min(Math.max(v, min), max);
+const smoothstep = (e0, e1, x) => {
+  const t = clamp((x - e0) / (e1 - e0), 0, 1);
+  return t * t * (3 - 2 * t);
+};
+
+let targetP = 0;
+let smoothP = 0;
+let lastTime = performance.now();
+
+function readTarget(){
+  const rect = opening.getBoundingClientRect();
+  const total = Math.max(opening.offsetHeight - innerHeight, 1);
+  targetP = clamp(-rect.top / total, 0, 1);
+}
+
+function animateOpening(now){
+  const dt = Math.min((now - lastTime) / 16.667, 3);
+  lastTime = now;
+
+  // Factor suave (~0.042 a 60fps) para un deslizamiento con peso y sin tirones
+  const alpha = 1 - Math.pow(1 - 0.042, dt);
+  smoothP += (targetP - smoothP) * alpha;
+  if (Math.abs(targetP - smoothP) < 0.0002) smoothP = targetP;
+
+  // Progresión lineal suave evitando aceleraciones bruscas en el centro
+  const move = smoothP * 0.94 + smoothstep(0.0, 1.0, smoothP) * 0.06;
+  const veilFade     = smoothstep(0.08, 0.98, smoothP);
+  const hintFade     = smoothstep(0.0, 0.18, smoothP);
+  const titleFadeOut = smoothstep(0.80, 0.98, smoothP);
+  const logoFadeIn   = smoothstep(0.78, 0.96, smoothP);
+
+  // Calcula la escala exacta final para empatar con el tamaño del logo del header
+  const baseFontPx = parseFloat(getComputedStyle(openingTitle).fontSize) || 64;
+  const targetScale = clamp(18.4 / baseFontPx, 0.2, 0.55);
+  const scale = 1 - move * (1 - targetScale);
+
+  const bottomOffset = innerHeight * 0.06;
+  const startTop = innerHeight - bottomOffset - openingTitle.offsetHeight;
+  const endTop = 16;
+  const moveY = (endTop - startTop) * move;
+
+  openingTitle.style.transform = `translate3d(-50%, ${moveY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+  openingTitle.style.opacity = (1 - titleFadeOut).toFixed(3);
+
+  openingImg.style.transform = `scale(${(1.06 - move * 0.06).toFixed(4)})`;
+  openingVeil.style.opacity = (1 - veilFade * 0.85).toFixed(3);
+  openingHint.style.opacity = (1 - hintFade).toFixed(3);
+
+  hdrLogo.style.opacity = logoFadeIn.toFixed(3);
+  hdrLogo.style.transform = `translateY(${((1 - logoFadeIn) * 6).toFixed(2)}px)`;
+  hdr.classList.toggle('compact', scrollY > 40);
+
+  requestAnimationFrame(animateOpening);
+}
+
+addEventListener('scroll', readTarget, {passive:true});
+addEventListener('resize', readTarget, {passive:true});
+readTarget();
+smoothP = targetP;
+requestAnimationFrame(animateOpening);
+
 document.addEventListener('click', e => {
   const c = e.target.closest('.code,.tile'), s = e.target.closest('.size');
-  if (c){ switchTo(+c.dataset.i); if (c.classList.contains('tile')) scrollTo({top:0,behavior:'smooth'}); }
+  if (c){ switchTo(+c.dataset.i); if (c.classList.contains('tile')) $('#catalogHero').scrollIntoView({behavior:'smooth'}); }
   if (s && !s.disabled){ size = s.dataset.s; renderSizes(); }
 });
 addEventListener('keydown', e => {
@@ -299,7 +481,6 @@ addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft')  switchTo(Math.max(idx-1, 0));
 });
 
-/* Botones magnéticos + cursor (solo con ratón) */
 if (matchMedia('(pointer:fine)').matches){
   document.querySelectorAll('[data-mag]').forEach(b=>{
     b.addEventListener('mousemove', e=>{ const r=b.getBoundingClientRect();
@@ -312,11 +493,16 @@ if (matchMedia('(pointer:fine)').matches){
   (function loop(){ x+=(tx-x)*.2; y+=(ty-y)*.2; cur.style.transform=`translate(${x}px,${y}px)`; requestAnimationFrame(loop); })();
 }
 
-/* Aparición al hacer scroll */
-const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting){ en.target.classList.add('on'); io.unobserve(en.target); } }), {threshold:.15});
-document.querySelectorAll('.rv').forEach(el => io.observe(el));
+/* Observer para hero-02 y texto */
+const io = new IntersectionObserver(es => es.forEach(en => {
+  if (en.isIntersecting){
+    en.target.classList.add('on');
+    io.unobserve(en.target);
+  }
+}), { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
 
-/* Preloader 0 → 100% */
+document.querySelectorAll('.rv, .rv-story').forEach(el => io.observe(el));
+
 apply();
 (function(){
   const pre=$('#pre'), bar=$('#bar i'), pct=$('#pct'), t0=performance.now(), D=1500;
