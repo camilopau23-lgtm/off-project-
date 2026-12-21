@@ -130,6 +130,18 @@ header.compact{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:12p
 /* Hoodie 3D: la tarjeta gira con el mouse/dedo y las notas flotan delante */
 .tilt{position:relative;z-index:2;max-width:86%;transform-style:preserve-3d;will-change:transform}
 .callouts{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
+/* Chompa recortada que gira 360° (arrastra para girarla) */
+.spin-wrap{position:absolute;z-index:3;left:50%;top:47%;width:92%;aspect-ratio:1;translate:-50% -50%;transform-style:preserve-3d;cursor:grab;touch-action:pan-y}
+.spin-wrap:active{cursor:grabbing}
+.spin{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.spin img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;backface-visibility:hidden;-webkit-backface-visibility:hidden;user-select:none;-webkit-user-drag:none;pointer-events:none;filter:drop-shadow(0 18px 24px rgba(0,0,0,.35))}
+.spin img.back{transform:rotateY(180deg);filter:brightness(.72) drop-shadow(0 18px 24px rgba(0,0,0,.35))}
+.spin img.slice{backface-visibility:visible;-webkit-backface-visibility:visible;filter:brightness(.38);transform:translateZ(var(--d))}
+.spin .callouts .co{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.floor{position:absolute;z-index:2;left:50%;bottom:4%;width:62%;height:7%;translate:-50% 0;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent);pointer-events:none}
+.spin-hint{position:absolute;z-index:4;left:0;right:0;bottom:12px;text-align:center;font-size:10px;letter-spacing:.14em;color:rgba(255,255,255,.75);pointer-events:none;transition:opacity .6s}
+.frame.has3d #img{display:none}
+.frame.has3d{background:radial-gradient(70% 60% at 50% 40%,color-mix(in srgb,var(--a) 55%,var(--c)),var(--c) 70%,color-mix(in srgb,var(--c) 70%,#000))}
 .co{position:absolute;left:var(--x);top:var(--y);transform:translateZ(var(--z,70px));display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:.08em;white-space:nowrap}
 .co.l{flex-direction:row-reverse;translate:-100% 0}
 .co i{width:9px;height:9px;margin:-4.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.22);animation:pulse 2.2s ease-in-out infinite}
@@ -371,7 +383,15 @@ function imgFallback(img){
           <div class="ph" id="ph"><b id="phCode"></b><span id="phTxt"></span></div>
           <div class="glare" aria-hidden="true"></div>
         </div>
-        <div class="callouts" id="callouts" aria-hidden="true"></div>
+        <div class="floor" id="floor" aria-hidden="true"></div>
+        <div class="spin-wrap" id="spinWrap" aria-hidden="true">
+          <div class="spin" id="spin">
+            <img class="front" id="spinFront" alt="" draggable="false">
+            <img class="back" id="spinBack" alt="" draggable="false">
+            <div class="callouts" id="callouts"></div>
+          </div>
+        </div>
+        <div class="spin-hint" id="spinHint">ARRASTRA PARA GIRAR</div>
       </div>
       <div class="tag tl">HEAVYWEIGHT HOODIES</div>
       <div class="tag bl"><i class="sw"></i><span id="colorTag"></span></div>
@@ -511,6 +531,7 @@ function setImage(p){
   img.alt = 'Hoodie ' + p.code + ' ' + p.colorName;
   img.hidden = true; ph.hidden = false;
   loadImage(img, p, ok => { img.hidden = !ok; ph.hidden = ok; });
+  if (typeof setSpinImage === 'function') setSpinImage(p);
 }
 
 function apply(){
@@ -545,10 +566,10 @@ function renderSizes(){
    La tarjeta se inclina siguiendo el mouse (o el dedo / el giro del celular)
    y unas notas flotan delante describiendo cada parte de la prenda. */
 const CALLOUTS = [
-  { x:50, y:15, z:90,  side:'r', t:'CAPUCHA DOBLE FORRADA' },
-  { x:63, y:42, z:60,  side:'r', t:'BORDADO FRONTAL' },
-  { x:40, y:67, z:110, side:'l', t:'BOLSILLO CANGURO' },
-  { x:24, y:84, z:75,  side:'l', t:'PUÑO EN CANALÉ' },
+  { x:52, y:8,  z:70, side:'r', t:'CAPUCHA DOBLE FORRADA' },
+  { x:58, y:44, z:45, side:'r', t:'BORDADO FRONTAL' },
+  { x:44, y:64, z:80, side:'l', t:'BOLSILLO CANGURO' },
+  { x:10, y:88, z:55, side:'l', t:'PUÑO EN CANALÉ' },
 ];
 $('#callouts').innerHTML = CALLOUTS.map((c,k)=>`<div class="co ${c.side}" style="--x:${c.x}%;--y:${c.y}%;--z:${c.z}px"><i></i><s></s><span>${c.t}</span></div>`).join('');
 function showCallouts(delay=0){
@@ -556,31 +577,51 @@ function showCallouts(delay=0){
     [{opacity:0, scale:.6, filter:'blur(4px)'},{opacity:1, scale:1, filter:'blur(0)'}],
     {duration:700, delay:delay + k*120, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards'}));
 }
-const tiltEl = $('#tilt'), stageEl = $('#stage');
-let rx=0, ry=0, trx=0, try_=0, tiltRaf=0, hover=false, t0Tilt=performance.now();
-function tiltLoop(now){
-  if (!hover){ // vaivén suave cuando nadie lo toca
-    const t = (now - t0Tilt) / 1000;
-    trx = Math.sin(t*0.7) * 4; try_ = Math.sin(t*0.5) * 9;
-  }
-  rx += (trx - rx) * .08; ry += (try_ - ry) * .08;
-  tiltEl.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
-  tiltEl.style.setProperty('--gx', (50 + ry*2.4).toFixed(1)+'%');
-  tiltEl.style.setProperty('--gy', (40 - rx*3).toFixed(1)+'%');
+const tiltEl = $('#tilt'), stageEl = $('#stage'), spinEl = $('#spin'), wrapEl = $('#spinWrap'), floorEl = $('#floor'), calloutsEl = $('#callouts');
+/* Inclinación (eje X, con el mouse) + giro continuo (eje Y, automático o arrastrando) */
+let rx=0, trx=0, angle=-20, vel=0, dragging=false, lastX=0, lastT=0, tiltRaf=0, hinted=false;
+const AUTO = 0.45;                       // grados por frame (~13 s por vuelta)
+/* Capas intermedias para que la chompa tenga grosor al verla de lado */
+$('#spinFront').insertAdjacentHTML('afterend', [-3,-6,-9,-12].map(d=>`<img class="slice" style="--d:${d}px" alt="" draggable="false">`).join(''));
+spinEl.querySelector('.back').style.transform = 'translateZ(-15px) rotateY(180deg)';
+function tiltLoop(){
+  if (!dragging){ vel += (AUTO - vel) * .03; angle += vel; }
+  rx += (trx - rx) * .08;
+  tiltEl.style.transform = `rotateX(${rx.toFixed(2)}deg)`;
+  spinEl.style.transform = `rotateY(${angle.toFixed(2)}deg)`;
+  const c = Math.abs(Math.cos(angle * Math.PI / 180));
+  floorEl.style.transform = `scaleX(${(.55 + c * .45).toFixed(3)})`;
+  /* Las notas solo se ven cuando la chompa mira de frente */
+  calloutsEl.style.opacity = clamp((Math.cos(angle * Math.PI / 180) - .55) * 3, 0, 1).toFixed(3);
+  tiltEl.style.setProperty('--gx', (50 + Math.sin(angle*Math.PI/180)*30).toFixed(1)+'%');
   tiltRaf = requestAnimationFrame(tiltLoop);
 }
-function aim(cx, cy){
-  const r = stageEl.getBoundingClientRect();
-  try_ = ((cx - r.left) / r.width - .5) * 26;
-  trx = -((cy - r.top) / r.height - .5) * 18;
+wrapEl.addEventListener('pointerdown', e => {
+  dragging = true; lastX = e.clientX; lastT = performance.now(); vel = 0;
+  wrapEl.setPointerCapture(e.pointerId);
+  if (!hinted){ hinted = true; $('#spinHint').style.opacity = 0; }
+});
+wrapEl.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  const now = performance.now(), dx = e.clientX - lastX;
+  angle += dx * .6; vel = clamp(dx * .6 / Math.max(now - lastT, 8) * 16, -25, 25);
+  lastX = e.clientX; lastT = now;
+});
+const endDrag = () => { dragging = false; };
+wrapEl.addEventListener('pointerup', endDrag); wrapEl.addEventListener('pointercancel', endDrag);
+stageEl.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse') return;
+  const r = stageEl.getBoundingClientRect(); trx = -((e.clientY - r.top) / r.height - .5) * 14;
+});
+stageEl.addEventListener('pointerleave', () => { trx = 0; });
+/* Imagen recortada de cada color; si no existe, se muestra la foto normal */
+function setSpinImage(p){
+  const src = `assets/opt/${p.code}-3d.webp`, f = $('#frame');
+  const probe = new Image();
+  probe.onload = () => { spinEl.querySelectorAll('img').forEach(im => im.src = src); f.classList.add('has3d'); wrapEl.hidden = floorEl.hidden = false; $('#spinHint').hidden = false; };
+  probe.onerror = () => { f.classList.remove('has3d'); wrapEl.hidden = floorEl.hidden = true; $('#spinHint').hidden = true; };
+  probe.src = src;
 }
-stageEl.addEventListener('pointermove', e => { hover = true; aim(e.clientX, e.clientY); });
-stageEl.addEventListener('pointerleave', () => { hover = false; t0Tilt = performance.now() - 0; });
-stageEl.addEventListener('touchend', () => { hover = false; }, {passive:true});
-addEventListener('deviceorientation', e => {
-  if (e.gamma == null || finePointer) return;
-  hover = true; try_ = clamp(e.gamma, -30, 30) * .5; trx = clamp((e.beta||45) - 45, -30, 30) * -.35;
-}, {passive:true});
 /* Solo anima mientras el catálogo está en pantalla */
 new IntersectionObserver(es => es.forEach(en => {
   if (en.isIntersecting){ if (!tiltRaf){ tiltRaf = requestAnimationFrame(tiltLoop); } if (!stageEl.dataset.seen){ stageEl.dataset.seen = 1; showCallouts(700); } }
@@ -601,6 +642,8 @@ async function switchTo(i){
                   {duration:260, delay:k*25, easing:'ease-in', fill:'forwards'}));
     outs.push(frameEl.animate([{transform:'none', opacity:1},{transform:`rotateY(${-dir*75}deg) scale(.92)`, opacity:0}], {duration:420, easing:ease, fill:'forwards'}));
     outs.push($('#callouts').animate([{opacity:1},{opacity:0}], {duration:200, fill:'forwards'}));
+    outs.push(wrapEl.animate([{opacity:1, scale:1},{opacity:0, scale:.85}], {duration:380, easing:ease, fill:'forwards'}));
+    vel = dir * 22;   // giro rápido al cambiar de color
     outs.push(numEl.animate([{opacity:.4, transform:'none'},{opacity:0, transform:`translateX(${-dir*8}%)`}], {duration:380, easing:ease, fill:'forwards'}));
     w.style.background = PRODUCTS[i].color;
     await w.animate([{clipPath: dir>0 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)'},{clipPath:'inset(0)'}], o).finished;
@@ -608,6 +651,7 @@ async function switchTo(i){
     outs.forEach(a => a.cancel());
     /* Entrada */
     showCallouts(650);
+    wrapEl.animate([{opacity:0, scale:.8},{opacity:1, scale:1}], {duration:900, delay:150, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards'});
     frameEl.animate([{opacity:0, clipPath:'inset(10% 10% 10% 10%)', transform:`rotateY(${dir*80}deg) scale(1.06)`},
                      {opacity:1, clipPath:'inset(0 0 0 0)', transform:'none'}],
                     {duration:850, delay:160, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards'});
@@ -722,17 +766,7 @@ addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft')  switchTo(idx-1);
 });
 
-/* Swipe horizontal sobre la foto del producto en móvil */
-(function(){
-  const st = $('#stage'); let x0 = null, y0 = 0;
-  st.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive:true});
-  st.addEventListener('touchend', e => {
-    if (x0 === null) return;
-    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
-    x0 = null;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) switchTo(idx + (dx < 0 ? 1 : -1));
-  }, {passive:true});
-})();
+/* En la foto del producto, arrastrar con el dedo hace girar la chompa (ver Hoodie 3D) */
 
 if (finePointer && !reduceMotion){
   document.querySelectorAll('[data-mag]').forEach(b=>{
