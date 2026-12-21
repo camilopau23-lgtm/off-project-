@@ -191,7 +191,7 @@ header.compact{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:12p
 .desc{color:#b5b5b5;max-width:44ch;font-size:13px}
 .price{font:800 1.8rem/1 var(--display)}
 .row{display:flex;justify-content:space-between;margin-bottom:10px;font-size:11px;color:var(--mut)}
-.sizes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sizes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .size{padding:14px 0;min-height:48px;border:1px solid var(--ln);font-weight:700;transition:background .25s,color .25s,border-color .25s}
 .size[aria-pressed=true]{background:var(--tx);color:var(--bg);border-color:var(--tx)}
 .size:disabled{color:#444;text-decoration:line-through;cursor:not-allowed}
@@ -270,7 +270,7 @@ h2{font:800 clamp(1.8rem,4vw,3.4rem)/1 var(--display);margin-bottom:48px;max-wid
 .sg-fig .m-end{fill:#fff}
 .sg-fig text{fill:#fff;font:700 13px var(--mono)}
 .sg-fig text.v{font:800 15px var(--display)}
-.sg-sizes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:22px}
+.sg-sizes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:22px}
 .sg-sizes button{padding:14px 0;min-height:48px;border:1px solid var(--ln);font:800 1.2rem/1 var(--display);transition:background .25s,color .25s,border-color .25s}
 .sg-sizes button[aria-pressed=true]{background:var(--tx);color:var(--bg);border-color:var(--tx)}
 .sg-table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:22px}
@@ -678,22 +678,22 @@ const MONEDA   = '$';
 /* img: foto original (respaldo). Las versiones optimizadas viven en assets/opt/<code>-640.jpg y -1200.jpg */
 const PRODUCTS = [
   { code:'001', colorName:'Vino tinto',     color:'#4A131E', accent:'#B4566B', img:'assets/001.jpeg',
-    price:25, stock:{S:4, M:8, L:6, XL:2},
+    price:25, stock:{S:4, M:8, L:6},
     desc:'Felpa pesada en vino tinto profundo. Costuras vistas y bolsillo canguro amplio.' },
   { code:'002', colorName:'Negro mate',     color:'#141518', accent:'#8E9096', img:'assets/002.jpeg',
-    price:25, stock:{S:3, M:9, L:7, XL:0},
+    price:25, stock:{S:3, M:9, L:7},
     desc:'El negro de la serie, sin brillo. Lavado suave para que no se vea nuevo desde el primer día.' },
   { code:'003', colorName:'Beige arena',    color:'#A3896B', accent:'#A3896B', img:'assets/003.jpeg',
-    price:25, stock:{S:2, M:5, L:5, XL:3},
+    price:25, stock:{S:2, M:5, L:5},
     desc:'Tono arena desgastado a propósito. Combina con todo y envejece bien.' },
   { code:'004', colorName:'Lila empolvado', color:'#C5B6BE', accent:'#C5B6BE', img:'assets/004.jpeg',
-    price:25, stock:{S:1, M:4, L:3, XL:0},
+    price:25, stock:{S:1, M:4, L:3},
     desc:'Lila apagado, casi gris. La más suave de la serie y la de tirada más corta.' },
   { code:'005', colorName:'Celeste niebla', color:'#9FB0CC', accent:'#9FB0CC', img:'assets/005.jpeg',
-    price:25, stock:{S:3, M:6, L:5, XL:2},
+    price:25, stock:{S:3, M:6, L:5},
     desc:'Celeste grisáceo, frío y lavado. El tono más fresco de la serie.' },
   { code:'006', colorName:'Azul marino',    color:'#1C2547', accent:'#5D6FB8', img:'assets/006.jpeg',
-    price:25, stock:{S:4, M:7, L:6, XL:3},
+    price:25, stock:{S:4, M:7, L:6},
     desc:'Azul marino profundo con el logo en contraste. Clásico para todos los días.' },
 ];
 
@@ -1047,8 +1047,7 @@ document.querySelectorAll('.rv-img:not(.tile)').forEach(el => io.observe(el.pare
 const SIZE_GUIDE = [
   { s:'S',  a:62, b:68, c:56, h:'1,55–1,65 m' },
   { s:'M',  a:65, b:70, c:58, h:'1,65–1,73 m' },
-  { s:'L',  a:68, b:72, c:60, h:'1,73–1,80 m' },
-  { s:'XL', a:71, b:74, c:62, h:'+1,80 m' },
+  { s:'L',  a:68, b:72, c:60, h:'+1,73 m' },
 ];
 let sgSel = 1;
 $('#sgRows').innerHTML = SIZE_GUIDE.map((r,i)=>`<tr data-i="${i}"><td>${r.s}</td><td>${r.a} cm</td><td>${r.b} cm</td><td>${r.c} cm</td><td>${r.h}</td></tr>`).join('');
