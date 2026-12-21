@@ -622,7 +622,11 @@ stageEl.addEventListener('pointerleave', () => { trx = 0; });
 function setSpinImage(p){
   const src = `assets/opt/${p.code}-3d.webp`, f = $('#frame');
   const probe = new Image();
-  probe.onload = () => { spinEl.querySelectorAll('img').forEach(im => im.src = src); f.classList.add('has3d'); wrapEl.hidden = floorEl.hidden = false; $('#spinHint').hidden = false; };
+  probe.onload = () => {
+    $('#spinFront').src = src;
+    /* Espalda lisa (sin logos ni bolsillo); si no existe, usa el frente */
+    const back = $('#spinBack'); back.onerror = () => { back.onerror = null; back.src = src; };
+    back.src = `assets/opt/${p.code}-3d-back.webp`; f.classList.add('has3d'); wrapEl.hidden = floorEl.hidden = false; $('#spinHint').hidden = false; };
   probe.onerror = () => { f.classList.remove('has3d'); wrapEl.hidden = floorEl.hidden = true; $('#spinHint').hidden = true; };
   probe.src = src;
 }
