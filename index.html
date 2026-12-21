@@ -160,7 +160,9 @@ header.compact{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:12p
 .sw{width:12px;height:12px;border-radius:50%;background:var(--c);border:1px solid var(--tx)}
 
 .panel{border-left:1px solid var(--ln);background:var(--surf);padding:84px clamp(20px,3vw,48px) 40px;display:flex;flex-direction:column;justify-content:center;gap:26px}
-.codes{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px}
+.codes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.codes .code{font-size:clamp(.95rem,1.3vw,1.2rem)}
+@media (max-width:860px){.codes{grid-template-columns:repeat(3,1fr);gap:8px}.codes .code{font-size:1.3rem}}
 .code{padding:14px 0;min-height:48px;border:1px solid var(--ln);font:800 1.3rem/1 var(--display);transition:background .3s,color .3s,border-color .3s}
 .code[aria-pressed=true]{background:var(--tx);color:var(--bg);border-color:var(--tx)}
 .name{font:800 clamp(2rem,3.4vw,3.2rem)/1 var(--display)}
@@ -192,7 +194,7 @@ h2{font:800 clamp(1.8rem,4vw,3.4rem)/1 var(--display);margin-bottom:48px;max-wid
 .specs div{background:var(--bg);padding:32px 24px}
 .specs b{display:block;font:800 clamp(1.6rem,3vw,2.6rem)/1 var(--display);margin-bottom:12px}
 .specs p{color:var(--mut);font-size:13px;max-width:30ch}
-.look{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.look{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .tile{position:relative;aspect-ratio:3/4;overflow:hidden;background:var(--t);text-align:left;display:flex;align-items:flex-end;padding:16px}
 .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
 .tile b{position:relative;font:800 clamp(1.8rem,4vw,3.2rem)/1 var(--display);mix-blend-mode:difference;color:#fff}
@@ -488,6 +490,12 @@ const PRODUCTS = [
   { code:'004', colorName:'Lila empolvado', color:'#C5B6BE', accent:'#C5B6BE', img:'assets/004.jpeg',
     price:89, stock:{S:1, M:4, L:3, XL:0},
     desc:'Lila apagado, casi gris. La más suave de la serie y la de tirada más corta.' },
+  { code:'005', colorName:'Celeste niebla', color:'#9FB0CC', accent:'#9FB0CC', img:'assets/005.jpeg',
+    price:89, stock:{S:3, M:6, L:5, XL:2},
+    desc:'Celeste grisáceo, frío y lavado. El tono más fresco de la serie.' },
+  { code:'006', colorName:'Azul marino',    color:'#1C2547', accent:'#5D6FB8', img:'assets/006.jpeg',
+    price:89, stock:{S:4, M:7, L:6, XL:3},
+    desc:'Azul marino profundo con el logo en contraste. Clásico para todos los días.' },
 ];
 
 const $ = s => document.querySelector(s);
