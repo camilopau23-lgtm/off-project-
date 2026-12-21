@@ -126,7 +126,18 @@ header.compact{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:12p
 .stage{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:pan-y;
   background:radial-gradient(64% 64% at 50% 55%,color-mix(in srgb,var(--c) 90%,transparent),transparent 74%),var(--bg)}
 .num{position:absolute;left:0;right:0;bottom:1vh;text-align:center;font:800 clamp(10rem,32vw,32rem)/.8 var(--display);color:transparent;-webkit-text-stroke:1px var(--a);opacity:.4;user-select:none;pointer-events:none}
-.frame{position:relative;z-index:2;height:min(74svh,700px);aspect-ratio:4/5;max-width:86%;background:var(--c);overflow:hidden;box-shadow:0 40px 80px rgba(0,0,0,.55)}
+.stage{perspective:1300px;perspective-origin:50% 45%}
+/* Hoodie 3D: la tarjeta gira con el mouse/dedo y las notas flotan delante */
+.tilt{position:relative;z-index:2;max-width:86%;transform-style:preserve-3d;will-change:transform}
+.callouts{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
+.co{position:absolute;left:var(--x);top:var(--y);transform:translateZ(var(--z,70px));display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:.08em;white-space:nowrap}
+.co.l{flex-direction:row-reverse;translate:-100% 0}
+.co i{width:9px;height:9px;margin:-4.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.22);animation:pulse 2.2s ease-in-out infinite}
+.co s{display:block;width:clamp(18px,3vw,38px);height:1px;background:rgba(255,255,255,.7);text-decoration:none}
+.co span{background:rgba(10,10,10,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.18);padding:6px 9px;color:#fff}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(255,255,255,0)}}
+.glare{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(60% 50% at var(--gx,50%) var(--gy,30%),rgba(255,255,255,.22),transparent 70%);mix-blend-mode:overlay;opacity:var(--go,.6);transition:opacity .4s}
+.frame{position:relative;z-index:2;height:min(74svh,700px);aspect-ratio:4/5;max-width:100%;background:var(--c);overflow:hidden;box-shadow:0 40px 80px rgba(0,0,0,.55)}
 .frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--tx);font-size:11px;text-align:center;padding:16px;background:var(--c)}
 .ph b{font:800 clamp(3rem,9vw,7rem)/1 var(--display);opacity:.5}
@@ -239,6 +250,8 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;paddin
   .hero{grid-template-columns:1fr;min-height:0}
   .stage{height:64svh;min-height:420px}
   .frame{height:52svh;min-height:340px}
+  .co{font-size:9px;gap:5px}.co span{padding:5px 7px}.co s{width:10px}
+  .co.l{flex-direction:row;translate:none} /* en celular todas las notas van hacia la derecha para no salirse */
   .tl{top:20px}
   .panel{border-left:0;border-top:1px solid var(--ln);padding:28px var(--padR) 40px var(--padL);gap:22px}
   .code{padding:16px 0;font-size:1.4rem}
@@ -352,9 +365,13 @@ function imgFallback(img){
   <div class="hero" id="catalogHero">
     <div class="stage" id="stage">
       <div class="num" id="num" aria-hidden="true">001</div>
-      <div class="frame rv-img" id="frame">
-        <img id="img" alt="" sizes="(max-width:860px) 86vw, 560px" decoding="async" hidden>
-        <div class="ph" id="ph"><b id="phCode"></b><span id="phTxt"></span></div>
+      <div class="tilt" id="tilt">
+        <div class="frame rv-img" id="frame">
+          <img id="img" alt="" sizes="(max-width:860px) 86vw, 560px" decoding="async" hidden>
+          <div class="ph" id="ph"><b id="phCode"></b><span id="phTxt"></span></div>
+          <div class="glare" aria-hidden="true"></div>
+        </div>
+        <div class="callouts" id="callouts" aria-hidden="true"></div>
       </div>
       <div class="tag tl">HEAVYWEIGHT HOODIES</div>
       <div class="tag bl"><i class="sw"></i><span id="colorTag"></span></div>
@@ -524,6 +541,52 @@ function renderSizes(){
   $('#buy').setAttribute('aria-disabled', !size);
 }
 
+/* ---------- Hoodie 3D ----------
+   La tarjeta se inclina siguiendo el mouse (o el dedo / el giro del celular)
+   y unas notas flotan delante describiendo cada parte de la prenda. */
+const CALLOUTS = [
+  { x:50, y:15, z:90,  side:'r', t:'CAPUCHA DOBLE FORRADA' },
+  { x:63, y:42, z:60,  side:'r', t:'BORDADO FRONTAL' },
+  { x:40, y:67, z:110, side:'l', t:'BOLSILLO CANGURO' },
+  { x:24, y:84, z:75,  side:'l', t:'PUÑO EN CANALÉ' },
+];
+$('#callouts').innerHTML = CALLOUTS.map((c,k)=>`<div class="co ${c.side}" style="--x:${c.x}%;--y:${c.y}%;--z:${c.z}px"><i></i><s></s><span>${c.t}</span></div>`).join('');
+function showCallouts(delay=0){
+  document.querySelectorAll('.co').forEach((el,k)=>el.animate(
+    [{opacity:0, scale:.6, filter:'blur(4px)'},{opacity:1, scale:1, filter:'blur(0)'}],
+    {duration:700, delay:delay + k*120, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards'}));
+}
+const tiltEl = $('#tilt'), stageEl = $('#stage');
+let rx=0, ry=0, trx=0, try_=0, tiltRaf=0, hover=false, t0Tilt=performance.now();
+function tiltLoop(now){
+  if (!hover){ // vaivén suave cuando nadie lo toca
+    const t = (now - t0Tilt) / 1000;
+    trx = Math.sin(t*0.7) * 4; try_ = Math.sin(t*0.5) * 9;
+  }
+  rx += (trx - rx) * .08; ry += (try_ - ry) * .08;
+  tiltEl.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+  tiltEl.style.setProperty('--gx', (50 + ry*2.4).toFixed(1)+'%');
+  tiltEl.style.setProperty('--gy', (40 - rx*3).toFixed(1)+'%');
+  tiltRaf = requestAnimationFrame(tiltLoop);
+}
+function aim(cx, cy){
+  const r = stageEl.getBoundingClientRect();
+  try_ = ((cx - r.left) / r.width - .5) * 26;
+  trx = -((cy - r.top) / r.height - .5) * 18;
+}
+stageEl.addEventListener('pointermove', e => { hover = true; aim(e.clientX, e.clientY); });
+stageEl.addEventListener('pointerleave', () => { hover = false; t0Tilt = performance.now() - 0; });
+stageEl.addEventListener('touchend', () => { hover = false; }, {passive:true});
+addEventListener('deviceorientation', e => {
+  if (e.gamma == null || finePointer) return;
+  hover = true; try_ = clamp(e.gamma, -30, 30) * .5; trx = clamp((e.beta||45) - 45, -30, 30) * -.35;
+}, {passive:true});
+/* Solo anima mientras el catálogo está en pantalla */
+new IntersectionObserver(es => es.forEach(en => {
+  if (en.isIntersecting){ if (!tiltRaf){ tiltRaf = requestAnimationFrame(tiltLoop); } if (!stageEl.dataset.seen){ stageEl.dataset.seen = 1; showCallouts(700); } }
+  else if (tiltRaf){ cancelAnimationFrame(tiltRaf); tiltRaf = 0; }
+})).observe(stageEl);
+
 /* Cambio de color: cortina de color + salida y entrada escalonada del texto y la foto */
 const swapEls = () => ['#name','#meta','#desc','#price','#sizes','.row','#colorTag','#counter'].map(q => $(q)).filter(Boolean);
 async function switchTo(i){
@@ -536,14 +599,16 @@ async function switchTo(i){
     /* Salida: el texto se desvanece hacia arriba y la foto se encoge mientras entra la cortina */
     const outs = els.map((el, k) => el.animate([{opacity:1, transform:'none'},{opacity:0, transform:'translateY(-14px)'}],
                   {duration:260, delay:k*25, easing:'ease-in', fill:'forwards'}));
-    outs.push(frameEl.animate([{transform:'none', opacity:1},{transform:`translateX(${-dir*30}px) scale(.94)`, opacity:0}], {duration:380, easing:ease, fill:'forwards'}));
+    outs.push(frameEl.animate([{transform:'none', opacity:1},{transform:`rotateY(${-dir*75}deg) scale(.92)`, opacity:0}], {duration:420, easing:ease, fill:'forwards'}));
+    outs.push($('#callouts').animate([{opacity:1},{opacity:0}], {duration:200, fill:'forwards'}));
     outs.push(numEl.animate([{opacity:.4, transform:'none'},{opacity:0, transform:`translateX(${-dir*8}%)`}], {duration:380, easing:ease, fill:'forwards'}));
     w.style.background = PRODUCTS[i].color;
     await w.animate([{clipPath: dir>0 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)'},{clipPath:'inset(0)'}], o).finished;
     idx = i; apply();
     outs.forEach(a => a.cancel());
     /* Entrada */
-    frameEl.animate([{opacity:0, clipPath:'inset(10% 10% 10% 10%)', transform:`translateX(${dir*40}px) scale(1.06)`},
+    showCallouts(650);
+    frameEl.animate([{opacity:0, clipPath:'inset(10% 10% 10% 10%)', transform:`rotateY(${dir*80}deg) scale(1.06)`},
                      {opacity:1, clipPath:'inset(0 0 0 0)', transform:'none'}],
                     {duration:850, delay:160, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards'});
     $('#img').animate([{scale:1.18},{scale:1}], {duration:1300, delay:160, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards'});
