@@ -257,7 +257,98 @@ h2{font:800 clamp(1.8rem,4vw,3.4rem)/1 var(--display);margin-bottom:48px;max-wid
 .manifesto{border-top:1px solid var(--ln)}
 .manifesto p{font:800 clamp(1.6rem,4.4vw,4rem)/1.08 var(--display);max-width:22ch}
 .manifesto small{display:block;margin-top:40px;color:var(--mut);font-size:12px;max-width:48ch}
-footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:28px var(--padR) max(28px,env(safe-area-inset-bottom)) var(--padL);border-top:1px solid var(--ln);color:var(--mut);font-size:12px}
+
+/* Guía de tallas */
+.guide-link{color:var(--tx);text-underline-offset:3px}
+#tallas{scroll-margin-top:60px}
+.sg{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,64px);align-items:center}
+.sg-fig{position:relative;border:1px solid var(--ln);background:rgba(10,10,12,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:clamp(16px,3vw,32px)}
+.sg-fig svg{display:block;width:100%;height:auto}
+.sg-fig .out{fill:color-mix(in srgb,var(--c) 70%,transparent);stroke:rgba(255,255,255,.55);stroke-width:1.5;transition:fill .7s}
+.sg-fig .seam{fill:none;stroke:rgba(255,255,255,.3);stroke-width:1;stroke-dasharray:3 4}
+.sg-fig .m{stroke:#fff;stroke-width:1.5}
+.sg-fig .m-end{fill:#fff}
+.sg-fig text{fill:#fff;font:700 13px var(--mono)}
+.sg-fig text.v{font:800 15px var(--display)}
+.sg-sizes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:22px}
+.sg-sizes button{padding:14px 0;min-height:48px;border:1px solid var(--ln);font:800 1.2rem/1 var(--display);transition:background .25s,color .25s,border-color .25s}
+.sg-sizes button[aria-pressed=true]{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.sg-table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:22px}
+.sg-table th,.sg-table td{padding:12px 8px;text-align:left;border-bottom:1px solid var(--ln)}
+.sg-table th{font-size:11px;letter-spacing:.08em;color:var(--mut);font-weight:400}
+.sg-table tr.on td{background:rgba(255,255,255,.07);color:#fff}
+.sg-table td:first-child{font:800 1rem/1 var(--display)}
+.sg-notes{display:grid;gap:10px;color:#b5b5b5;font-size:13px;max-width:56ch}
+.sg-notes b{color:var(--tx)}
+.sg-small{margin-top:14px;font-size:11px;color:var(--mut)}
+
+/* Navegación */
+.nav{display:flex;gap:22px;letter-spacing:.1em}
+.nav a{text-decoration:none;opacity:.85}
+@media (hover:hover){.nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}}
+@media (max-width:860px){.nav{display:none}}
+/* Beneficios bajo los botones */
+.perks{list-style:none;display:grid;gap:8px;font-size:12px;color:#c9c9c9}
+.perks li{display:flex;gap:10px;align-items:center}
+.perks i{width:6px;height:6px;border-radius:50%;background:var(--a);flex:none;transition:background .7s}
+.perks a{color:var(--tx)}
+/* Banda de foto a pantalla completa con parallax */
+.photo-band{position:relative;min-height:clamp(440px,86vh,820px);overflow:hidden;display:grid;place-items:end start;padding:clamp(28px,6vw,80px) var(--padR) clamp(28px,6vw,80px) var(--padL)}
+.pb-img{position:absolute;left:0;top:-12%;width:100%;height:124%;max-width:none;object-fit:cover;will-change:transform;z-index:0}
+.photo-band::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(10,10,10,.85),rgba(10,10,10,.15) 55%,rgba(10,10,10,.35));z-index:1}
+.pb-txt{position:relative;z-index:2;max-width:min(860px,100%)}
+.pb-txt small{display:block;font-size:11px;letter-spacing:.14em;color:#ddd;margin-bottom:14px}
+.pb-txt h2{margin:0;font-size:clamp(2rem,5vw,4.4rem);max-width:none}
+/* Galería en movimiento */
+.strip-sec{padding-left:0;padding-right:0;overflow:hidden}
+.strip-head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;padding:0 var(--padR) 0 var(--padL);margin-bottom:32px}
+.strip-head h2{margin:0}
+.strip-head small{font-size:11px;letter-spacing:.14em;color:var(--mut)}
+.strip{overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.strip-track{display:flex;gap:12px;width:max-content;animation:strip 60s linear infinite}
+.strip-track figure{position:relative;height:clamp(240px,34vw,460px);aspect-ratio:var(--r,4/5);overflow:hidden;background:var(--surf);flex:none}
+.strip-track img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.strip-track figcaption{position:absolute;left:12px;bottom:10px;font-size:10px;letter-spacing:.12em;color:#fff;mix-blend-mode:difference}
+@keyframes strip{to{transform:translateX(calc(-50% - 6px))}}
+@media (hover:hover){.strip:hover .strip-track{animation-play-state:paused}.strip-track figure:hover img{transform:scale(1.05)}}
+/* Envíos con foto de fondo */
+.ship{position:relative;overflow:hidden;border-top:1px solid var(--ln)}
+.ship>*:not(.pb-img){position:relative;z-index:2}
+.ship .ship-bg{z-index:0;opacity:.28;filter:grayscale(.4)}
+.ship::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(10,10,10,.7),rgba(10,10,10,.45) 50%,rgba(10,10,10,.85))}
+.ship-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:rgba(242,242,242,.1);border:1px solid var(--ln)}
+.ship-grid div{background:rgba(10,10,12,.62);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:32px 24px}
+.ship-grid b{display:block;font:800 clamp(1.2rem,2.2vw,1.7rem)/1.1 var(--display);margin-bottom:12px}
+.ship-grid p{color:#c9c9c9;font-size:13px;max-width:34ch}
+.ship-grid a,.faq a{color:var(--tx)}
+/* Preguntas frecuentes */
+.faq{border-top:1px solid var(--ln)}
+.faq-list{max-width:860px;border-top:1px solid var(--ln)}
+.faq details{border-bottom:1px solid var(--ln)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:16px;align-items:center;padding:22px 0;min-height:48px;font:800 clamp(1rem,1.8vw,1.35rem)/1.2 var(--display)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:400 1.6rem/1 var(--mono);transition:transform .35s var(--ease)}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{color:#b5b5b5;font-size:14px;max-width:62ch;padding:0 0 22px}
+.faq details[open] p{animation:faqIn .5s cubic-bezier(.22,1,.36,1)}
+@keyframes faqIn{from{opacity:0;transform:translateY(-8px)}}
+/* Manifiesto con foto de fondo */
+.manifesto{position:relative;overflow:hidden}
+.manifesto>*:not(.pb-img){position:relative;z-index:2}
+.manifesto .man-bg{z-index:0;opacity:.3}
+.manifesto::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(10,10,10,.92),rgba(10,10,10,.55))}
+/* Pie de página */
+footer{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:28px;padding:56px var(--padR) max(28px,env(safe-area-inset-bottom)) var(--padL);border-top:1px solid var(--ln);color:var(--mut);font-size:12px;background:rgba(10,10,10,.6)}
+.ft-brand b{display:block;font:800 1.6rem/1 var(--display);color:var(--tx);margin-bottom:10px}
+.ft-col{display:flex;flex-direction:column;gap:8px}
+.ft-col small{font-size:10px;letter-spacing:.14em;color:var(--tx);margin-bottom:4px}
+.ft-col a{text-decoration:none;color:#c9c9c9}
+.ft-bottom{grid-column:1/-1;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-top:24px;border-top:1px solid var(--ln)}
+@media (max-width:860px){
+  footer{grid-template-columns:1fr 1fr}
+  .ft-brand{grid-column:1/-1}
+  .ship-grid{grid-template-columns:1fr}
+}
 
 /* Efectos hover solo en dispositivos con puntero real (evita hover "pegado" en táctil) */
 @media (hover:hover) and (pointer:fine){
@@ -302,11 +393,12 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;paddin
   .split-row.reverse .split-text{align-items:flex-start;text-align:left}
   .manifesto small{margin-top:28px}
 }
+@media (max-width:860px){.sg{grid-template-columns:1fr}.sg-fig{max-width:460px;width:100%;margin:0 auto}}
 @media (max-width:520px){
+  .sg-table th,.sg-table td{padding:10px 4px;font-size:12px}
   .brand-pills{grid-template-columns:1fr}
   .brand-pills div{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
   .brand-pills b{margin:0}
-  footer{flex-direction:column;gap:6px}
 }
 /* Móvil en horizontal: pantallas bajas */
 @media (max-height:520px) and (orientation:landscape){
@@ -359,7 +451,10 @@ function imgFallback(img){
 
 <header id="hdr">
   <a class="logo" id="hdrLogo" href="#top">OFF PROJECT</a>
-  <span>DROP 01</span>
+  <nav class="nav" aria-label="Secciones">
+    <a href="#catalogHero">CATÁLOGO</a><a href="#tallas">TALLAS</a><a href="#envios">ENVÍOS</a><a href="#faq">PREGUNTAS</a>
+  </nav>
+  <span class="drop">DROP 01</span>
 </header>
 
 <main id="top">
@@ -430,17 +525,35 @@ function imgFallback(img){
       <p class="desc" id="desc"></p>
       <div class="price" id="price"></div>
       <div>
-        <div class="row"><span>TALLA</span><span id="stockNote" aria-live="polite"></span></div>
+        <div class="row"><span>TALLA · <a class="guide-link" href="#tallas">GUÍA DE TALLAS</a></span><span id="stockNote" aria-live="polite"></span></div>
         <div class="sizes" id="sizes" role="group" aria-label="Talla"></div>
       </div>
       <div class="btns">
         <a class="btn p" id="buy" target="_blank" rel="noopener" data-mag><span>COMPRAR POR WHATSAPP</span></a>
         <a class="btn s" id="ask" target="_blank" rel="noopener" data-mag><span>CONSULTAR DISPONIBILIDAD</span></a>
       </div>
+      <ul class="perks">
+        <li><i></i>Envíos a todo Ecuador</li>
+        <li><i></i>En Ambato: entrega personal coordinada</li>
+        <li><i></i>Sin devoluciones · revisa la <a href="#tallas">guía de tallas</a></li>
+      </ul>
     </aside>
   </div>
 
   <div class="mq" aria-hidden="true"><div id="mq"></div></div>
+
+  <section class="photo-band" aria-label="Colección DROP 01">
+    <img class="pb-img" src="assets/opt/editorial-01-1200.jpg" srcset="assets/opt/editorial-01-640.jpg 640w, assets/opt/editorial-01-1200.jpg 1200w" sizes="100vw" loading="lazy" decoding="async" alt="Todas las hoodies OFF PROJECT juntas" data-orig="assets/editorial-01.jpg" onerror="imgFallback(this)">
+    <div class="pb-txt">
+      <small class="rv">SEIS COLORES · UNA SOLA SERIE</small>
+      <h2 class="rv-split">Hecha para durar, no para una temporada.</h2>
+    </div>
+  </section>
+
+  <section class="strip-sec" aria-label="Galería">
+    <div class="strip-head"><h2 class="rv-split">En la calle</h2><small class="rv">DESLIZA · ARCHIVO DROP 01</small></div>
+    <div class="strip"><div class="strip-track" id="strip"></div></div>
+  </section>
 
   <section>
     <h2 class="rv-split">Tela pesada, corte amplio.</h2>
@@ -448,6 +561,41 @@ function imgFallback(img){
       <div><b>450 GSM</b><p>Felpa cepillada por dentro. Cae pesada y no se deforma.</p></div>
       <div><b>100% algodón</b><p>Teñido en prenda para un color parejo y desgastado.</p></div>
       <div><b>Boxy fit</b><p>Hombro caído, puño y cintura en canalé grueso.</p></div>
+    </div>
+  </section>
+
+  <section id="tallas" style="padding-top:0" aria-label="Guía de tallas">
+    <h2 class="rv-split">Guía de tallas</h2>
+    <div class="sg">
+      <div class="sg-fig rv">
+        <svg viewBox="0 0 360 300" role="img" aria-label="Dibujo de la hoodie con las medidas A ancho, B largo y C manga">
+          <path class="out" d="M126 40 Q160 4 194 40 L200 58 Q232 62 262 74 Q280 82 286 104 L306 236 Q308 248 296 250 L272 254 Q262 255 260 244 L244 150 L246 262 Q246 272 236 272 L84 272 Q74 272 74 262 L76 150 L60 244 Q58 255 48 254 L24 250 Q12 248 14 236 L34 104 Q40 82 58 74 Q88 62 120 58 Z"/>
+          <path class="seam" d="M120 58 Q160 76 200 58 M160 8 L160 66 M76 150 Q74 110 70 76 M244 150 Q246 110 250 76 M76 252 L244 252"/>
+          <!-- A ancho -->
+          <line class="m" x1="80" y1="118" x2="240" y2="118"/><circle class="m-end" cx="80" cy="118" r="3"/><circle class="m-end" cx="240" cy="118" r="3"/>
+          <text x="88" y="108">A</text><text class="v" id="sgA" x="104" y="108"></text>
+          <!-- B largo -->
+          <line class="m" x1="104" y1="66" x2="104" y2="270"/><circle class="m-end" cx="104" cy="66" r="3"/><circle class="m-end" cx="104" cy="270" r="3"/>
+          <text x="112" y="236">B</text><text class="v" id="sgB" x="128" y="236"></text>
+          <!-- C manga -->
+          <line class="m" x1="200" y1="62" x2="290" y2="248"/><circle class="m-end" cx="200" cy="62" r="3"/><circle class="m-end" cx="290" cy="248" r="3"/>
+          <text x="290" y="128">C</text><text class="v" id="sgC" x="306" y="128"></text>
+        </svg>
+      </div>
+      <div class="rv-stagger">
+        <div class="sg-sizes" id="sgSizes" role="group" aria-label="Elegir talla"></div>
+        <table class="sg-table">
+          <thead><tr><th>TALLA</th><th>A ANCHO</th><th>B LARGO</th><th>C MANGA</th><th>ESTATURA</th></tr></thead>
+          <tbody id="sgRows"></tbody>
+        </table>
+        <div class="sg-notes">
+          <p><b>Corte oversized.</b> Las tallas son grandes a propósito: hombro caído y cuerpo amplio.</p>
+          <p><b>¿La quieres más ajustada?</b> Pide una talla menos de la que usas normalmente.</p>
+          <p><b>¿Entre dos tallas?</b> Elige la más pequeña si quieres un look limpio, y la más grande si la quieres bien suelta.</p>
+          <p><b>Cómo medir:</b> con la prenda estirada sobre una mesa. A de axila a axila, B del hombro al borde inferior, C del hombro al puño.</p>
+        </div>
+        <p class="sg-small">Medidas aproximadas en centímetros, con una variación de ±2 cm.</p>
+      </div>
     </div>
   </section>
 
@@ -486,13 +634,42 @@ function imgFallback(img){
     </div>
   </section>
 
+  <section id="envios" class="ship" aria-label="Envíos y entregas">
+    <img class="ship-bg pb-img" src="assets/opt/hero-02-1200.jpg" srcset="assets/opt/hero-02-640.jpg 640w, assets/opt/hero-02-1200.jpg 1200w" sizes="100vw" loading="lazy" decoding="async" alt="" data-orig="assets/hero-02.jpeg" onerror="imgFallback(this)">
+    <h2 class="rv-split">Envíos y entregas</h2>
+    <div class="ship-grid rv-stagger">
+      <div><b>Envíos nacionales</b><p>Enviamos a todo Ecuador. Coordinamos el envío contigo por WhatsApp al confirmar tu pedido.</p></div>
+      <div><b>Ambato: entrega personal</b><p>Si estás en Ambato, te la entregamos en persona. Acordamos juntos el punto y la hora.</p></div>
+      <div><b>Sin devoluciones</b><p>No aceptamos devoluciones. Revisa la <a href="#tallas">guía de tallas</a> antes de comprar y escríbenos si tienes dudas.</p></div>
+    </div>
+  </section>
+
+  <section id="faq" class="faq" aria-label="Preguntas frecuentes">
+    <h2 class="rv-split">Preguntas frecuentes</h2>
+    <div class="faq-list rv-stagger">
+      <details><summary>¿Cómo compro?</summary><p>Elige el color y la talla en el catálogo y pulsa "Comprar por WhatsApp". El mensaje ya incluye la hoodie, la talla y el precio.</p></details>
+      <details><summary>¿Cuánto cuesta?</summary><p>Todas las hoodies del DROP 01 cuestan $25.</p></details>
+      <details><summary>¿Qué talla me queda?</summary><p>El corte es oversized, así que las tallas son grandes. Si la quieres más ajustada, pide una talla menos. Mira la <a href="#tallas">guía de tallas</a>.</p></details>
+      <details><summary>¿Hacen envíos fuera de Ambato?</summary><p>Sí, enviamos a todo Ecuador. En Ambato la entrega es personal y la coordinamos contigo.</p></details>
+      <details><summary>¿Puedo devolver o cambiar mi hoodie?</summary><p>No hay devoluciones. Por eso te ayudamos a elegir bien la talla antes de comprar.</p></details>
+      <details><summary>¿Van a volver a sacar estos colores?</summary><p>Cada drop sale en tirada corta y numerada. Cuando se acaba una talla, no vuelve.</p></details>
+    </div>
+  </section>
+
   <section class="manifesto">
+    <img class="man-bg pb-img" src="assets/opt/editorial-02-1200.jpg" srcset="assets/opt/editorial-02-640.jpg 640w, assets/opt/editorial-02-1200.jpg 1200w" sizes="100vw" loading="lazy" decoding="async" alt="" data-orig="assets/editorial-02.jpg" onerror="imgFallback(this)">
     <p class="rv-split">Ropa pesada para salir de noche y volver de madrugada. Sin logos gritando. Sin temporadas. Una prenda numerada a la vez.</p>
     <small class="rv">Cada drop sale en tirada corta. Cuando se acaba una talla, no vuelve.</small>
   </section>
 </main>
 
-<footer><span>© 2026 OFF PROJECT</span><span>@offproject · hola@offproject.com</span></footer>
+<footer>
+  <div class="ft-brand"><b>OFF PROJECT</b><span>Hoodies heavyweight · Ambato, Ecuador</span></div>
+  <nav class="ft-col" aria-label="Pie de página"><small>TIENDA</small><a href="#catalogHero">Catálogo</a><a href="#tallas">Guía de tallas</a><a href="#envios">Envíos</a><a href="#faq">Preguntas</a></nav>
+  <div class="ft-col"><small>CONTACTO</small><a href="https://wa.me/593998700555" target="_blank" rel="noopener">WhatsApp +593 99 870 0555</a><span>@offproject</span><span>hola@offproject.com</span></div>
+  <div class="ft-col"><small>POLÍTICAS</small><span>Envíos a todo Ecuador</span><span>Entrega personal en Ambato</span><span>Sin devoluciones</span></div>
+  <div class="ft-bottom"><span>© 2026 OFF PROJECT</span><span>DROP 01 · Serie numerada</span></div>
+</footer>
 
 <script>
 const WHATSAPP = '593998700555';
@@ -837,6 +1014,10 @@ document.querySelectorAll('.rv-img:not(.tile)').forEach(el => io.observe(el.pare
     ['main > section:not([class])', ['#1C2547','#3a2030','#14141a']],
     ['#look',         ['#7a6650','#4A131E','#1C2547']],
     ['.split-duo',    ['#5c4a38','#2b1a20','#1a1d2a']],
+    ['.photo-band',   ['#4A131E','#9FB0CC','#A3896B']],
+    ['.strip-sec',    ['#2b2440','#4A131E','#1C2547']],
+    ['#envios',       ['#1C2547','#4A131E','#14141a']],
+    ['#faq',          ['#3a2030','#1a1d2a','#5c4a38']],
     ['.manifesto',    ['#4A131E','#0f0f12','#2b2440']],
   ];
   let current = null;
@@ -860,6 +1041,58 @@ document.querySelectorAll('.rv-img:not(.tile)').forEach(el => io.observe(el.pare
   };
   addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(move); }, {passive:true});
   move();
+})();
+
+/* ---------- Guía de tallas ---------- */
+const SIZE_GUIDE = [
+  { s:'S',  a:62, b:68, c:56, h:'1,55–1,65 m' },
+  { s:'M',  a:65, b:70, c:58, h:'1,65–1,73 m' },
+  { s:'L',  a:68, b:72, c:60, h:'1,73–1,80 m' },
+  { s:'XL', a:71, b:74, c:62, h:'+1,80 m' },
+];
+let sgSel = 1;
+$('#sgRows').innerHTML = SIZE_GUIDE.map((r,i)=>`<tr data-i="${i}"><td>${r.s}</td><td>${r.a} cm</td><td>${r.b} cm</td><td>${r.c} cm</td><td>${r.h}</td></tr>`).join('');
+$('#sgSizes').innerHTML = SIZE_GUIDE.map((r,i)=>`<button data-i="${i}" aria-pressed="false">${r.s}</button>`).join('');
+function sgShow(i){
+  sgSel = i; const r = SIZE_GUIDE[i];
+  document.querySelectorAll('#sgSizes button').forEach((b,k)=>b.setAttribute('aria-pressed', k===i));
+  document.querySelectorAll('#sgRows tr').forEach((t,k)=>t.classList.toggle('on', k===i));
+  [['#sgA',r.a],['#sgB',r.b],['#sgC',r.c]].forEach(([q,v],k)=>{
+    const el = $(q); el.textContent = v + ' cm';
+    el.animate([{opacity:0, transform:'translateY(6px)'},{opacity:1, transform:'none'}], {duration:450, delay:k*80, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards'});
+  });
+}
+$('#sgSizes').addEventListener('click', e => { const b = e.target.closest('button'); if (b) sgShow(+b.dataset.i); });
+$('#sgRows').addEventListener('click', e => { const t = e.target.closest('tr'); if (t) sgShow(+t.dataset.i); });
+sgShow(sgSel);
+
+/* ---------- Galería en movimiento ---------- */
+(function(){
+  const pics = [
+    ['hero-01-1280','16/10','ESTUDIO'], ['001-640','1/1','001 VINO'], ['hero-02-640','4/5','ESCALERAS'],
+    ['005-640','1/1','005 CELESTE'], ['editorial-02-640','9/16','ASCENSOR'], ['003-640','1/1','003 BEIGE'],
+    ['editorial-01-640','4/5','LA SERIE'], ['006-640','1/1','006 AZUL'], ['002-640','1/1','002 NEGRO'], ['004-640','1/1','004 LILA'],
+  ];
+  const html = pics.map(([f,r,t])=>`<figure style="--r:${r}"><img src="assets/opt/${f}.jpg" loading="lazy" decoding="async" alt=""><figcaption>${t}</figcaption></figure>`).join('');
+  $('#strip').innerHTML = html + html;   // duplicado para que el bucle no tenga corte
+})();
+
+/* ---------- Parallax de las fotos de fondo ---------- */
+(function(){
+  const imgs = [...document.querySelectorAll('.pb-img')];
+  let raf = 0;
+  const run = () => {
+    raf = 0; const vh = innerHeight;
+    imgs.forEach(im => {
+      const r = im.parentElement.getBoundingClientRect();
+      if (r.bottom < -50 || r.top > vh + 50) return;
+      const p = (r.top + r.height / 2 - vh / 2) / (vh + r.height);   // -0.5 … 0.5
+      im.style.transform = `translate3d(0, ${(p * -18).toFixed(2)}%, 0) scale(1.04)`;
+    });
+  };
+  addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(run); }, {passive:true});
+  addEventListener('resize', run, {passive:true});
+  run();
 })();
 
 apply();
