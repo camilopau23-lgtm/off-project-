@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#0A0A0A">
 <meta name="description" content="OFF PROJECT — hoodies heavyweight de 450 GSM en tirada corta y numerada. DROP 01.">
 <title>OFF PROJECT — Heavyweight Hoodies</title>
+<meta name="claude:search" content="Página de tienda de la marca de hoodies OFF PROJECT. Portada animada con fotos de campaña, catálogo para elegir el color de la chompa y la talla, y lookbook. Diseño oscuro y editorial con transiciones al hacer scroll.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="image" href="assets/opt/hero-01-m.jpg" media="(max-aspect-ratio:1/1)" fetchpriority="high">
@@ -291,6 +292,15 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;paddin
 .opening-hint>span{display:inline-block;opacity:0;transform:translateY(10px);transition:opacity .8s ease 1s,transform .8s cubic-bezier(.22,1,.36,1) 1s}
 .ready .opening-hint>span{opacity:1;transform:none}
 </style>
+<script>
+/* Si falta la versión optimizada (assets/opt), usa la foto original de assets/ */
+function imgFallback(img){
+  const o = img.dataset.orig; if (!o || img.dataset.fb) return;
+  img.dataset.fb = 1;
+  const pic = img.closest('picture'); if (pic) pic.querySelectorAll('source').forEach(s => s.remove());
+  img.removeAttribute('srcset'); img.src = o;
+}
+</script>
 <noscript><style>.rv-split .w>i,.rv-stagger>*,.opening-pic,.opening-title .ch,.opening-hint>span{opacity:1!important;transform:none!important;filter:none!important}.rv-img{clip-path:none}.rv-img img{scale:1}.rv,.brand-photo{opacity:1;transform:none;clip-path:none}.brand-photo img{transform:none}#pre{display:none}.logo{opacity:1;transform:none}</style></noscript>
 </head>
 <body>
@@ -309,7 +319,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;paddin
     <div class="opening-sticky" id="openingSticky">
       <picture class="opening-pic">
         <source media="(max-aspect-ratio:1/1)" srcset="assets/opt/hero-01-m.jpg" width="744" height="1125">
-        <img class="opening-img" id="heroMain" src="assets/opt/hero-01-1920.jpg"
+        <img class="opening-img" id="heroMain" data-orig="assets/hero-01.jpeg" onerror="imgFallback(this)" src="assets/opt/hero-01-1920.jpg"
              srcset="assets/opt/hero-01-1280.jpg 1280w, assets/opt/hero-01-1920.jpg 1920w" sizes="100vw"
              width="1920" height="1080" fetchpriority="high" decoding="async"
              alt="OFF PROJECT campaña estudio sobre fondo blanco">
@@ -322,7 +332,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;paddin
 
   <section class="brand-story" aria-label="Sobre OFF PROJECT">
     <div class="brand-photo rv-story">
-      <img id="heroAlt" src="assets/opt/hero-02-1200.jpg"
+      <img id="heroAlt" data-orig="assets/hero-02.jpeg" onerror="imgFallback(this)" src="assets/opt/hero-02-1200.jpg"
            srcset="assets/opt/hero-02-640.jpg 640w, assets/opt/hero-02-1200.jpg 1200w"
            sizes="(max-width:860px) 100vw, 50vw" width="1200" height="1502"
            loading="lazy" decoding="async" alt="OFF PROJECT grupo en escaleras de concreto">
@@ -394,7 +404,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;paddin
         <p class="rv-split">Corte amplio pensado para llevarse en la calle.</p>
       </div>
       <div class="split-img rv-img">
-        <img src="assets/opt/editorial-02-1200.jpg"
+        <img data-orig="assets/editorial-02.jpg" onerror="imgFallback(this)" src="assets/opt/editorial-02-1200.jpg"
              srcset="assets/opt/editorial-02-640.jpg 640w, assets/opt/editorial-02-1200.jpg 1200w"
              sizes="(max-width:860px) 100vw, 50vw" width="1200" height="2133"
              loading="lazy" decoding="async" alt="Tres personas con hoodie vino tinto OFF PROJECT en ascensor">
@@ -404,7 +414,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;paddin
     <!-- Fila 2: foto (colección) a la izquierda, texto a la derecha -->
     <div class="split-row">
       <div class="split-img rv-img">
-        <img src="assets/opt/editorial-01-1200.jpg"
+        <img data-orig="assets/editorial-01.jpg" onerror="imgFallback(this)" src="assets/opt/editorial-01-1200.jpg"
              srcset="assets/opt/editorial-01-640.jpg 640w, assets/opt/editorial-01-1200.jpg 1200w"
              sizes="(max-width:860px) 100vw, 50vw" width="1200" height="1476"
              loading="lazy" decoding="async" alt="Colección completa de chompas OFF PROJECT en estudio">
