@@ -167,12 +167,94 @@ h2{font:800 clamp(1.8rem,4vw,3.4rem)/1 var(--display);margin-bottom:48px;max-wid
 .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
 .tile:hover img{transform:scale(1.05)}
 .tile b{position:relative;font:800 clamp(1.8rem,4vw,3.2rem)/1 var(--display);mix-blend-mode:difference;color:#fff}
+/* Galería doble editorial (izquierda / derecha) */
+.split-duo{
+  display:flex;
+  flex-direction:column;
+  gap:clamp(48px,7vw,96px);
+  padding:clamp(56px,8vw,112px) clamp(16px,3vw,40px);
+  border-top:1px solid var(--ln);
+}
+.split-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:clamp(24px,4vw,64px);
+  align-items:center;
+}
+.split-img{
+  position:relative;
+  aspect-ratio:4/5;
+  overflow:hidden;
+  background:var(--surf);
+  border:1px solid var(--ln);
+}
+.split-img img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  transition:transform .8s cubic-bezier(.2,.7,.2,1);
+}
+.split-row:hover .split-img img{transform:scale(1.03)}
+.split-text{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+.split-text small{
+  font-size:11px;
+  letter-spacing:.14em;
+  color:var(--mut);
+}
+.split-text p{
+  font:800 clamp(1.4rem,2.6vw,2.3rem)/1.12 var(--display);
+  color:var(--tx);
+  max-width:18ch;
+}
+/* En escritorio, alinea el texto de la primera fila pegado a la foto de la derecha */
+.split-row.reverse .split-text{
+  align-items:flex-end;
+  text-align:right;
+}
+
+.split-card{display:flex;flex-direction:column;gap:14px}
+.split-img{
+  position:relative;
+  aspect-ratio:4/5;
+  overflow:hidden;
+  background:var(--surf);
+  border:1px solid var(--ln);
+}
+.split-img img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  transition:transform .8s cubic-bezier(.2,.7,.2,1);
+}
+.split-card:hover .split-img img{transform:scale(1.03)}
+.split-card small{
+  font-size:11px;
+  letter-spacing:.12em;
+  color:var(--mut);
+}
+.split-card p{
+  font:800 clamp(1.1rem,1.8vw,1.5rem)/1.15 var(--display);
+  color:var(--tx);
+  max-width:28ch;
+}
+
 .manifesto{border-top:1px solid var(--ln)}
 .manifesto p{font:800 clamp(1.6rem,4.4vw,4rem)/1.08 var(--display);max-width:22ch}
 .manifesto small{display:block;margin-top:40px;color:var(--mut);font-size:12px;max-width:48ch}
 footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:28px clamp(16px,3vw,40px);border-top:1px solid var(--ln);color:var(--mut);font-size:12px}
 
 @media (max-width:860px){
+    .split-duo{gap:48px}
+  .split-row{grid-template-columns:1fr;gap:18px}
+  .split-row.reverse .split-img{order:-1}
+  .split-row.reverse .split-text{align-items:flex-start;text-align:left}
+  .split-duo{grid-template-columns:1fr;gap:32px}
   .opening{height:440vh}
   .opening-title{bottom:7vh;font-size:clamp(1.6rem,8.5vw,3.2rem)}
   .brand-story{grid-template-columns:1fr}
@@ -275,6 +357,29 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;paddin
     <h2 class="rv">Lookbook</h2>
     <div class="look rv" id="look"></div>
   </section>
+   <section class="split-duo" aria-label="Editorial DROP 01">
+    <!-- Fila 1: texto a la izquierda, foto (ascensor) a la derecha -->
+    <div class="split-row reverse">
+      <div class="split-text rv">
+        <small>ARCHIVO · 02</small>
+        <p>Corte amplio pensado para llevarse en la calle.</p>
+      </div>
+      <div class="split-img rv delay">
+        <img src="assets/editorial-02.jpeg" alt="Tres personas con hoodie vino tinto OFF PROJECT en ascensor">
+      </div>
+    </div>
+
+    <!-- Fila 2: foto (colección) a la izquierda, texto a la derecha -->
+    <div class="split-row">
+      <div class="split-img rv">
+        <img src="assets/editorial-01.jpeg" alt="Colección completa de chompas OFF PROJECT en estudio">
+      </div>
+      <div class="split-text rv delay">
+        <small>ARCHIVO · 01</small>
+        <p>Todos los colores de la serie, en felpa pesada.</p>
+      </div>
+    </div>
+  </section>
 
   <section class="manifesto">
     <p class="rv">Ropa pesada para salir de noche y volver de madrugada. Sin logos gritando. Sin temporadas. Una prenda numerada a la vez.</p>
@@ -285,7 +390,7 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;paddin
 <footer><span>© 2026 OFF PROJECT</span><span>@offproject · hola@offproject.com</span></footer>
 
 <script>
-const WHATSAPP = '593999999999';
+const WHATSAPP = '593998700555';
 const MONEDA   = '$';
 
 const HERO_MEDIA = {
